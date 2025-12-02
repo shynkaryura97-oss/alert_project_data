@@ -1,0 +1,32 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  db:
+    image: postgres:14-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: log_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5436:5432"
+
+  redis:
+    image: redis:6-alpine
+    restart: always
+
+  log_processor:
+    build: .
+    depends_on:
+      - db
+      - redis
+    environment:
+      DATABASE_URL: "postgresql://user:password@db:5432/log_db"
+      REDIS_HOST: "redis"
+    command: python src/main.py
+
+volumes:
+  postgres_data:
